@@ -342,3 +342,10 @@ label input, label textarea { min-height: 54px; font-size: 1.05rem; padding: 0.8
   .main-nav a { background: transparent; border: none; font-size: 1.05rem; }
   .category-grid { gap: 1.1rem; }
 }
+
+/* Orders backend: WhatsApp confirm button, form errors, admin login */
+.btn-whatsapp { background: #1faa55; color: #fff; }
+.btn-whatsapp:hover { background: #178a45; color: #fff; }
+.form-error { background: #fdecea; border: 1px solid #f3c1bd; color: #8f1d17; border-radius: 12px; padding: 0.8rem 1rem; font-weight: 700; }
+.admin-login { max-width: 420px; margin: 2rem auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.6rem; }
+.admin-login label { display: grid; gap: 0.35rem; font-weight: 700; margin-bottom: 1rem; }

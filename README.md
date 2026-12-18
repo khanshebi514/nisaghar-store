@@ -47,10 +47,15 @@ npm run start
 - **Cart** — slide-in drawer + `/cart` page, quantity edit/remove, saved in
   `localStorage`, subtotal + Rs 198 delivery/cash handling + total.
 - **Checkout** (`/checkout`) — cash-on-delivery form (name, phone, city,
-  address, notes) with validation, order summary, success page with order
-  number.
-- **Admin** (`/admin`) — locally saved orders with status toggle
-  (New / Confirmed / Delivered / Cancelled).
+  address, notes) with validation. On submit the order is saved to the
+  database through `POST /api/orders` (prices are recomputed on the server,
+  never trusted from the browser), then the success page shows the order
+  number, the cash amount to pay at the door, and a big **WhatsApp
+  confirmation button** with the full order prefilled.
+- **Admin** (`/admin`) — password-protected dashboard listing every order
+  (newest first) with customer details, items, totals and a status toggle
+  (New / Confirmed / Delivered / Cancelled). Customer data is only served
+  to the logged-in admin.
 - **SEO** — metadata, `sitemap.xml`, `robots.txt`, canonical URLs, semantic
   headings, per-product metadata.
 
@@ -76,23 +81,54 @@ on the site — nothing is invented.
 To change a price manually, edit `price` for that product in
 `src/data/products.json` (or change the sheet and regenerate).
 
-## Deploying (Vercel)
+## Orders: How They Reach You
 
-1. Push this folder to a GitHub repository (or use `vercel` CLI).
-2. Import the repo in Vercel — framework preset **Next.js**, no special
-   settings or environment variables needed for this front-end version.
-3. Add the real domain, then update `siteUrl` in `src/lib/brand.ts` so
+Both order routes work together, exactly as the owner directed:
+
+1. The customer fills the checkout form and submits.
+2. The order is saved **directly to the database** and appears in the
+   `/admin` dashboard with her name, phone, city, address, items and total.
+3. The success page immediately shows a **WhatsApp confirmation button**.
+   One tap opens WhatsApp with the complete order (order number, details,
+   items, delivery, total to pay at the door) already typed — she just
+   presses Send, so she knows her details reached you, and you get the
+   same order on WhatsApp as a backup.
+4. You call/WhatsApp her to confirm, place the order on Markaz, and move
+   the dashboard status to Confirmed, then Delivered.
+
+## Deploying (Vercel) + Environment Variables
+
+1. Push this folder to GitHub and import the repo in Vercel — framework
+   preset **Next.js**.
+2. In the Vercel project, open **Storage / Marketplace** and add **Neon
+   Postgres**. Vercel creates the database and sets `DATABASE_URL`
+   automatically. The `orders` table is created by the app on first use.
+3. In **Project Settings → Environment Variables**, set:
+   - `ADMIN_PASSWORD` — a long private password for the `/admin` dashboard.
+   - `NEXT_PUBLIC_WHATSAPP_NUMBER` — the WhatsApp number that receives
+     order confirmations, country code first, digits only
+     (Pakistan example: `923001234567`). If it is not set, the WhatsApp
+     button is hidden and orders still reach the dashboard.
+   - (`DATABASE_URL` comes from Neon in step 2 — see `.env.example`.)
+4. Redeploy after setting the variables, then open `/admin` on the live
+   site and log in with `ADMIN_PASSWORD`.
+5. Add the real domain, then update `siteUrl` in `src/lib/brand.ts` so
    sitemap/canonical/OpenGraph URLs use the real domain, and redeploy.
+
+Safety behaviour: in production, if `DATABASE_URL` is missing the order
+API returns a clear error instead of pretending the order was saved, and
+if `ADMIN_PASSWORD` is missing the dashboard stays locked. For local
+development without `DATABASE_URL`, orders are saved to a gitignored
+`.data/orders.json` file and the dashboard opens without a password
+(with a visible dev-mode warning) so the whole flow is testable.
 
 ## Known Limits — Read Before Running Ads
 
-- **Orders are front-end only.** Checkout saves orders to the customer's own
-  browser `localStorage`; the `/admin` page only sees orders placed in that
-  same browser. There are **no order notifications yet**. The real admin
-  dashboard with database + order-received notifications is roadmap step 5
-  and must be built (backend/database, e.g. Supabase/Neon + email/WhatsApp
-  alerts) **before** spending on Facebook ads, otherwise real customer orders
-  will be lost.
+- **Set the environment variables before running ads.** The dashboard +
+  WhatsApp order system is built, but it only works live once `DATABASE_URL`
+  (Neon), `ADMIN_PASSWORD` and `NEXT_PUBLIC_WHATSAPP_NUMBER` are set on
+  Vercel as described above. Test one full order on the live site before
+  spending on Facebook ads.
 - **Placeholder domain** (`nisaghar.example.com`) — replace in
   `src/lib/brand.ts` once decided.
 - **Prices can change on Markaz.** Re-check product prices/availability on

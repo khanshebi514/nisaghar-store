@@ -4,8 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { brand } from "@/lib/brand";
-import { formatPrice, getProduct } from "@/lib/products";
-import { loadOrders, saveOrders, type Order } from "@/lib/orders";
+import { formatPrice } from "@/lib/products";
+import { LAST_ORDER_KEY, type Order } from "@/lib/orders";
 import { CartLines, CartTotals, useCart } from "./CartProvider";
 
 interface FormState { name: string; phone: string; city: string; address: string; notes: string }
@@ -17,6 +17,7 @@ export default function CheckoutClient() {
   const [form, setForm] = useState<FormState>({ name: "", phone: "", city: "", address: "", notes: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [placing, setPlacing] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const set = (key: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -31,30 +32,38 @@ export default function CheckoutClient() {
     return Object.keys(next).length === 0;
   }
 
-  function placeOrder(e: React.FormEvent) {
+  async function placeOrder(e: React.FormEvent) {
     e.preventDefault();
     if (lines.length === 0 || !validate()) return;
     setPlacing(true);
-    const items = lines.flatMap((line) => {
-      const p = getProduct(line.slug);
-      return p ? [{ slug: p.slug, name: p.name, price: p.price, quantity: line.quantity, image: p.images[0] }] : [];
-    });
-    const order: Order = {
-      id: `NG-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`,
-      createdAt: new Date().toISOString(),
-      status: "New",
-      customer: {
-        name: form.name.trim(), phone: form.phone.trim(), city: form.city.trim(),
-        address: form.address.trim(), notes: form.notes.trim(),
-      },
-      items,
-      subtotal,
-      delivery: brand.deliveryFee,
-      total: subtotal + brand.deliveryFee,
-    };
-    saveOrders([order, ...loadOrders()]);
-    clear();
-    router.push(`/order-success?order=${encodeURIComponent(order.id)}`);
+    setSubmitError("");
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer: {
+            name: form.name.trim(), phone: form.phone.trim(), city: form.city.trim(),
+            address: form.address.trim(), notes: form.notes.trim(),
+          },
+          items: lines.map((line) => ({ slug: line.slug, quantity: line.quantity })),
+        }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { order?: Order; error?: string };
+      if (!response.ok || !data.order) {
+        setSubmitError(data.error ?? "Order nahi lag saka. Dobara try karen, ya WhatsApp par order kar dein.");
+        setPlacing(false);
+        return;
+      }
+      // Order is saved in the dashboard. Keep a copy for the success page
+      // (WhatsApp confirmation button) and only now clear the cart.
+      try { sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify(data.order)); } catch { /* ignore */ }
+      clear();
+      router.push(`/order-success?order=${encodeURIComponent(data.order.id)}`);
+    } catch {
+      setSubmitError("Internet ka masla lag raha hai. Dobara try karen, ya WhatsApp par order kar dein.");
+      setPlacing(false);
+    }
   }
 
   if (lines.length === 0) {
@@ -104,6 +113,7 @@ export default function CheckoutClient() {
         <button type="submit" className="btn btn-primary btn-block btn-large" disabled={placing}>
           {placing ? "Please wait…" : `Place Order · Pay ${formatPrice(subtotal + brand.deliveryFee)} at Door`}
         </button>
+        {submitError && <p className="form-error" role="alert">{submitError}</p>}
         <p className="fine-print">🚚 Delivery in 3–5 days · ↩️ 7-day easy return</p>
       </section>
     </form>

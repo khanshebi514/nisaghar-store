@@ -1,6 +1,9 @@
 node_modules/
 .next/
 out/
-.env*.local
+.data/
+.env
+.env.*
+!.env.example
 *.log
 .DS_Store
