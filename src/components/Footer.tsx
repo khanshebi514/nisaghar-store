@@ -14,6 +14,7 @@ export default function Footer() {
           <Link href="/shop">All Products</Link>
         </nav>
         <p>💵 Cash on Delivery &nbsp;·&nbsp; 🚚 Delivery in 3–5 Days &nbsp;·&nbsp; ↩️ 7-Day Easy Return</p>
+        <p>💬 WhatsApp par order ya sawal: <a href={`https://wa.me/${brand.whatsappNumber}`}>{brand.whatsappDisplay}</a></p>
         <p className="footer-bottom">© {new Date().getFullYear()} {brand.name}</p>
       </div>
     </footer>

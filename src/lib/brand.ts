@@ -7,8 +7,11 @@ export const brand = {
   taglineEn: "For you, your children, and your home",
   description:
     "NisaGhar is a trusted care destination for women: skin care for you, gentle essentials for your children, and beautiful touches for your home. Cash on delivery across Pakistan, 3-5 day delivery, 7-day easy returns.",
-  // Placeholder domain — replace with the real domain before launch (used for SEO/sitemap).
-  siteUrl: "https://nisaghar.example.com",
+  // Live on Vercel since 18 Dec 2026 — replace when nisaghar.com is registered.
+  siteUrl: "https://nisaghar-store.vercel.app",
+  // Owner's WhatsApp for order confirmation (supplied 18 Dec 2026).
+  whatsappNumber: "923136666073",
+  whatsappDisplay: "+92 313 6666073",
   deliveryFee: 198, // Rs 99 delivery + Rs 99 cash handling, added separately
   currency: "PKR",
 } as const;
