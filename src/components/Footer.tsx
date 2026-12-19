@@ -15,6 +15,10 @@ export default function Footer() {
         </nav>
         <p>💵 Cash on Delivery &nbsp;·&nbsp; 🚚 Delivery in 3–5 Days &nbsp;·&nbsp; ↩️ 7-Day Easy Return</p>
         <p>💬 WhatsApp par order ya sawal: <a href={`https://wa.me/${brand.whatsappNumber}`}>{brand.whatsappDisplay}</a></p>
+        <p className="footer-note">
+          Note: All our products are sourced through Markaz. We are committed to bringing you
+          the best possible quality at the most reasonable prices, delivered with care to your doorstep.
+        </p>
         <p className="footer-bottom">© {new Date().getFullYear()} {brand.name}</p>
       </div>
     </footer>

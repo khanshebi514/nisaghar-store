@@ -198,6 +198,7 @@ h3 { margin: 0.3em 0; }
 .site-footer h3 { color: #fff; }
 .site-footer nav { display: grid; gap: 0.45rem; align-content: start; }
 .site-footer a:hover { color: #ffb3c8; }
+.footer-note { max-width: 640px; font-size: 0.85rem; line-height: 1.6; color: #d8c3b6; }
 .footer-bottom { border-top: 1px solid rgba(255,255,255,0.18); margin-top: 1.6rem; padding-top: 1rem; font-size: 0.88rem; color: #d8c3b6; }
 
 /* Larger screens */
