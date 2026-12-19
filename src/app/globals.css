@@ -375,3 +375,15 @@ label input, label textarea { min-height: 54px; font-size: 1.05rem; padding: 0.8
   .card-image img, .hero-collage img, .thumb img { aspect-ratio: 4 / 3; }
   .gallery-main img { aspect-ratio: 1 / 1; }
 }
+
+/* Compact cards on mobile (owner feedback 19 Dec 2026) */
+@media (max-width: 639px) {
+  .product-grid { gap: 0.6rem; }
+  .card-image img { aspect-ratio: 4 / 3; }
+  .card-body { padding: 0.55rem 0.6rem 0.65rem; }
+  .card-category { font-size: 0.62rem; }
+  .card-body h3 { font-size: 0.88rem; line-height: 1.3; min-height: 2.3em; margin: 0.15rem 0; }
+  .rating-line { font-size: 0.76rem; gap: 0.35rem; }
+  .price { font-size: 1.08rem; margin: 0.15rem 0 0.45rem; }
+  .card-body .btn { min-height: 42px; padding: 0.45rem 0.6rem; font-size: 0.92rem; }
+}
