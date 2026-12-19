@@ -429,3 +429,16 @@ img { height: auto; }
   .category-tile-label { font-size: 0.85rem; }
   .card-body h3 { font-size: 0.84rem; }
 }
+
+/* Fixed image frames (owner feedback 19 Dec 2026): frame height is locked
+   by aspect-ratio so portrait photos cannot stretch the card downward.
+   Mobile grid stays 2 columns; rows flow 2-by-2 as you scroll. */
+.card-image { aspect-ratio: 4 / 3; overflow: hidden; }
+.card-image img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: center; }
+.gallery-main { aspect-ratio: 4 / 3; overflow: hidden; }
+.gallery-main img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: center; }
+.category-card img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.hero-collage img, .thumb img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+@media (min-width: 900px) {
+  .gallery-main { aspect-ratio: 1 / 1; }
+}
